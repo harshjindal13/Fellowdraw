@@ -1,44 +1,44 @@
 import express from "express";
 import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "./config";
+import { JWT_SECRET } from "@repo/backend-common/config";
 import { middleware } from "./middleware";
 
 const app = express();
 
 app.get("/", (_, res) => {
 	res.json({
-    message: "Hi there"
-  })
+		message: "Hi there",
+	});
 });
 
 app.post("/signup", (req, res) => {
-    // zod validation
+	// zod validation
 
-    res.json({
-      userId: "123,"
-    })
-
-})
+	res.json({
+		userId: "123,",
+	});
+});
 
 app.post("/signin", (req, res) => {
+	const userId = 1;
+	const token = jwt.sign(
+		{
+			userId,
+		},
+		JWT_SECRET,
+	);
 
-
-  const userId = 1;
-  const token = jwt.sign({
-    userId
-  }, JWT_SECRET);
-
-  res.json({
-    token
-  })
-})
+	res.json({
+		token,
+	});
+});
 
 app.post("/room", middleware, (req, res) => {
-  // db call
+	// db call
 
-  res.json({
-    roomId: 123
-  })
-})
+	res.json({
+		roomId: 123,
+	});
+});
 
 app.listen(3001);
