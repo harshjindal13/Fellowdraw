@@ -8,7 +8,7 @@ export function middleware (req: Request, res: Response, next: NextFunction) {
   const decoded = jwt.verify(token, JWT_SECRET);
 
   if (decoded.userId) {
-    // ts-ignore: todo fix this??? How can you update the structure of the request object in express (find the fix and fix it)
+    // @ts-ignore: todo fix this??? How can you update the structure of the request object in express (find the fix and fix it)
     req.userId = decoded.userId;
     next();
   } else {
