@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model User
@@ -152,7 +152,7 @@ export type UserGroupByOutputType = {
   email: string
   password: string
   name: string
-  photo: string | null
+  photo: string
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
@@ -181,7 +181,7 @@ export type UserWhereInput = {
   email?: Prisma.StringFilter<"User"> | string
   password?: Prisma.StringFilter<"User"> | string
   name?: Prisma.StringFilter<"User"> | string
-  photo?: Prisma.StringNullableFilter<"User"> | string | null
+  photo?: Prisma.StringFilter<"User"> | string
   rooms?: Prisma.RoomListRelationFilter
   chats?: Prisma.ChatListRelationFilter
 }
@@ -191,7 +191,7 @@ export type UserOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  photo?: Prisma.SortOrderInput | Prisma.SortOrder
+  photo?: Prisma.SortOrder
   rooms?: Prisma.RoomOrderByRelationAggregateInput
   chats?: Prisma.ChatOrderByRelationAggregateInput
 }
@@ -204,7 +204,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   password?: Prisma.StringFilter<"User"> | string
   name?: Prisma.StringFilter<"User"> | string
-  photo?: Prisma.StringNullableFilter<"User"> | string | null
+  photo?: Prisma.StringFilter<"User"> | string
   rooms?: Prisma.RoomListRelationFilter
   chats?: Prisma.ChatListRelationFilter
 }, "id" | "email">
@@ -214,7 +214,7 @@ export type UserOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  photo?: Prisma.SortOrderInput | Prisma.SortOrder
+  photo?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
@@ -228,7 +228,7 @@ export type UserScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
   password?: Prisma.StringWithAggregatesFilter<"User"> | string
   name?: Prisma.StringWithAggregatesFilter<"User"> | string
-  photo?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  photo?: Prisma.StringWithAggregatesFilter<"User"> | string
 }
 
 export type UserCreateInput = {
@@ -236,7 +236,7 @@ export type UserCreateInput = {
   email: string
   password: string
   name: string
-  photo?: string | null
+  photo: string
   rooms?: Prisma.RoomCreateNestedManyWithoutAdminInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
 }
@@ -246,7 +246,7 @@ export type UserUncheckedCreateInput = {
   email: string
   password: string
   name: string
-  photo?: string | null
+  photo: string
   rooms?: Prisma.RoomUncheckedCreateNestedManyWithoutAdminInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
 }
@@ -256,7 +256,7 @@ export type UserUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.StringFieldUpdateOperationsInput | string
   rooms?: Prisma.RoomUpdateManyWithoutAdminNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
 }
@@ -266,7 +266,7 @@ export type UserUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.StringFieldUpdateOperationsInput | string
   rooms?: Prisma.RoomUncheckedUpdateManyWithoutAdminNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -276,7 +276,7 @@ export type UserCreateManyInput = {
   email: string
   password: string
   name: string
-  photo?: string | null
+  photo: string
 }
 
 export type UserUpdateManyMutationInput = {
@@ -284,7 +284,7 @@ export type UserUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -292,7 +292,7 @@ export type UserUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -328,10 +328,6 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type UserCreateNestedOneWithoutRoomsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutRoomsInput, Prisma.UserUncheckedCreateWithoutRoomsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutRoomsInput
@@ -365,7 +361,7 @@ export type UserCreateWithoutRoomsInput = {
   email: string
   password: string
   name: string
-  photo?: string | null
+  photo: string
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
 }
 
@@ -374,7 +370,7 @@ export type UserUncheckedCreateWithoutRoomsInput = {
   email: string
   password: string
   name: string
-  photo?: string | null
+  photo: string
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -399,7 +395,7 @@ export type UserUpdateWithoutRoomsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.StringFieldUpdateOperationsInput | string
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
 }
 
@@ -408,7 +404,7 @@ export type UserUncheckedUpdateWithoutRoomsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.StringFieldUpdateOperationsInput | string
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -417,7 +413,7 @@ export type UserCreateWithoutChatsInput = {
   email: string
   password: string
   name: string
-  photo?: string | null
+  photo: string
   rooms?: Prisma.RoomCreateNestedManyWithoutAdminInput
 }
 
@@ -426,7 +422,7 @@ export type UserUncheckedCreateWithoutChatsInput = {
   email: string
   password: string
   name: string
-  photo?: string | null
+  photo: string
   rooms?: Prisma.RoomUncheckedCreateNestedManyWithoutAdminInput
 }
 
@@ -451,7 +447,7 @@ export type UserUpdateWithoutChatsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.StringFieldUpdateOperationsInput | string
   rooms?: Prisma.RoomUpdateManyWithoutAdminNestedInput
 }
 
@@ -460,7 +456,7 @@ export type UserUncheckedUpdateWithoutChatsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photo?: Prisma.StringFieldUpdateOperationsInput | string
   rooms?: Prisma.RoomUncheckedUpdateManyWithoutAdminNestedInput
 }
 
@@ -559,7 +555,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     email: string
     password: string
     name: string
-    photo: string | null
+    photo: string
   }, ExtArgs["result"]["user"]>
   composites: {}
 }

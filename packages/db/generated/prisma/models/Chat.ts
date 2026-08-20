@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Chat
@@ -261,7 +261,7 @@ export type ChatScalarWhereWithAggregatesInput = {
 
 export type ChatCreateInput = {
   message: string
-  room: Prisma.RoomCreateNestedOneWithoutChatsInput
+  room: Prisma.RoomCreateNestedOneWithoutChatInput
   user: Prisma.UserCreateNestedOneWithoutChatsInput
 }
 
@@ -274,7 +274,7 @@ export type ChatUncheckedCreateInput = {
 
 export type ChatUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
-  room?: Prisma.RoomUpdateOneRequiredWithoutChatsNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutChatNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutChatsNestedInput
 }
 
@@ -430,7 +430,7 @@ export type ChatUncheckedUpdateManyWithoutRoomNestedInput = {
 
 export type ChatCreateWithoutUserInput = {
   message: string
-  room: Prisma.RoomCreateNestedOneWithoutChatsInput
+  room: Prisma.RoomCreateNestedOneWithoutChatInput
 }
 
 export type ChatUncheckedCreateWithoutUserInput = {
@@ -520,7 +520,7 @@ export type ChatCreateManyUserInput = {
 
 export type ChatUpdateWithoutUserInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
-  room?: Prisma.RoomUpdateOneRequiredWithoutChatsNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutChatNestedInput
 }
 
 export type ChatUncheckedUpdateWithoutUserInput = {

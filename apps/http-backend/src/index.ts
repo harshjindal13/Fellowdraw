@@ -7,7 +7,7 @@ import {
 	SigninSchema,
 	CreateRoomSchema,
 } from "@repo/common/types";
-import { prismaClient } from "@repo/db/client";
+import { prisma } from "@repo/db";
 
 declare global {
 	namespace Express {
@@ -27,32 +27,50 @@ app.get("/", (_, res) => {
 });
 
 app.post("/signup", async (req, res) => {
-	console.log(req.body);
-	const parsedData = CreateUserSchema.safeParse(req.body);
-	if (!parsedData.success) {
-		console.log(parsedData.error);
-		res.json({
-			message: "Incorrect inputs",
+	const data = CreateUserSchema.safeParse(req.body);
+
+	if (!data.success) {
+		return res.status(400).json({
+			message: "Invalid Inputs",
 		});
-		return;
 	}
-	// zod validation
+
+	const { username, password, name } = data.data;
 
 	try {
-		const user = await prismaClient.user.create({
+		// check if user exists
+		const existingUser = await prisma.user.findUnique({
+			where: { email: username }, // mapping username -> email
+		});
+
+		if (existingUser) {
+			return res.status(409).json({
+				message: "User already exists",
+			});
+		}
+
+		// create user
+		const user = await prisma.user.create({
 			data: {
-				email: parsedData.data?.username,
-				// todo: hash the password using the bcrypt lib
-				password: parsedData.data.password,
-				name: parsedData.data.name
+				email: username, // mapping here
+				password,
+				name,
+				photo: "", // required field in your model
 			},
 		});
-		res.json({
-			userId: user.id,
+
+		return res.status(201).json({
+			message: "User created successfully",
+			user: {
+				id: user.id,
+				username: user.email, // send back as username
+				name: user.name,
+			},
 		});
-	} catch (e) {
-		res.status(411).json({
-			message: "User already exists with this username",
+	} catch (error) {
+		return res.status(500).json({
+			message: "Something went wrong",
+			error,
 		});
 	}
 });
@@ -66,7 +84,7 @@ app.post("/signin", async (req, res) => {
 		return;
 	}
 
-	const user = await prismaClient.user.findFirst({
+	const user = await prisma.user.findFirst({
 		where: {
 			email: parsedData.data.username,
 			password: parsedData.data.password,
@@ -82,9 +100,12 @@ app.post("/signin", async (req, res) => {
 
 	const u = user.id;
 
-	const token = jwt.sign({
-			userId: user?.id
-		},JWT_SECRET);
+	const token = jwt.sign(
+		{
+			userId: user?.id,
+		},
+		JWT_SECRET,
+	);
 
 	res.json({
 		token,
@@ -108,7 +129,7 @@ app.post("/room", middleware, async (req, res) => {
 		return;
 	}
 
-	await prismaClient.room.create({
+	await prisma.room.create({
 		data: {
 			slug: parsedData.data.name,
 			adminId: userId,

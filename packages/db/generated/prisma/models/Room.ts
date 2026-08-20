@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Room
@@ -209,7 +209,7 @@ export type RoomWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   adminId?: Prisma.StringFilter<"Room"> | string
   admin?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  chats?: Prisma.ChatListRelationFilter
+  chat?: Prisma.ChatListRelationFilter
 }
 
 export type RoomOrderByWithRelationInput = {
@@ -218,7 +218,7 @@ export type RoomOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   adminId?: Prisma.SortOrder
   admin?: Prisma.UserOrderByWithRelationInput
-  chats?: Prisma.ChatOrderByRelationAggregateInput
+  chat?: Prisma.ChatOrderByRelationAggregateInput
 }
 
 export type RoomWhereUniqueInput = Prisma.AtLeast<{
@@ -230,7 +230,7 @@ export type RoomWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   adminId?: Prisma.StringFilter<"Room"> | string
   admin?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  chats?: Prisma.ChatListRelationFilter
+  chat?: Prisma.ChatListRelationFilter
 }, "id" | "slug">
 
 export type RoomOrderByWithAggregationInput = {
@@ -259,7 +259,7 @@ export type RoomCreateInput = {
   slug: string
   createdAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutRoomsInput
-  chats?: Prisma.ChatCreateNestedManyWithoutRoomInput
+  chat?: Prisma.ChatCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateInput = {
@@ -267,14 +267,14 @@ export type RoomUncheckedCreateInput = {
   slug: string
   createdAt?: Date | string
   adminId: string
-  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutRoomInput
+  chat?: Prisma.ChatUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutRoomsNestedInput
-  chats?: Prisma.ChatUpdateManyWithoutRoomNestedInput
+  chat?: Prisma.ChatUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateInput = {
@@ -282,7 +282,7 @@ export type RoomUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   adminId?: Prisma.StringFieldUpdateOperationsInput | string
-  chats?: Prisma.ChatUncheckedUpdateManyWithoutRoomNestedInput
+  chat?: Prisma.ChatUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomCreateManyInput = {
@@ -402,31 +402,31 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type RoomCreateNestedOneWithoutChatsInput = {
-  create?: Prisma.XOR<Prisma.RoomCreateWithoutChatsInput, Prisma.RoomUncheckedCreateWithoutChatsInput>
-  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutChatsInput
+export type RoomCreateNestedOneWithoutChatInput = {
+  create?: Prisma.XOR<Prisma.RoomCreateWithoutChatInput, Prisma.RoomUncheckedCreateWithoutChatInput>
+  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutChatInput
   connect?: Prisma.RoomWhereUniqueInput
 }
 
-export type RoomUpdateOneRequiredWithoutChatsNestedInput = {
-  create?: Prisma.XOR<Prisma.RoomCreateWithoutChatsInput, Prisma.RoomUncheckedCreateWithoutChatsInput>
-  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutChatsInput
-  upsert?: Prisma.RoomUpsertWithoutChatsInput
+export type RoomUpdateOneRequiredWithoutChatNestedInput = {
+  create?: Prisma.XOR<Prisma.RoomCreateWithoutChatInput, Prisma.RoomUncheckedCreateWithoutChatInput>
+  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutChatInput
+  upsert?: Prisma.RoomUpsertWithoutChatInput
   connect?: Prisma.RoomWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.RoomUpdateToOneWithWhereWithoutChatsInput, Prisma.RoomUpdateWithoutChatsInput>, Prisma.RoomUncheckedUpdateWithoutChatsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RoomUpdateToOneWithWhereWithoutChatInput, Prisma.RoomUpdateWithoutChatInput>, Prisma.RoomUncheckedUpdateWithoutChatInput>
 }
 
 export type RoomCreateWithoutAdminInput = {
   slug: string
   createdAt?: Date | string
-  chats?: Prisma.ChatCreateNestedManyWithoutRoomInput
+  chat?: Prisma.ChatCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateWithoutAdminInput = {
   id?: number
   slug: string
   createdAt?: Date | string
-  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutRoomInput
+  chat?: Prisma.ChatUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomCreateOrConnectWithoutAdminInput = {
@@ -465,42 +465,42 @@ export type RoomScalarWhereInput = {
   adminId?: Prisma.StringFilter<"Room"> | string
 }
 
-export type RoomCreateWithoutChatsInput = {
+export type RoomCreateWithoutChatInput = {
   slug: string
   createdAt?: Date | string
   admin: Prisma.UserCreateNestedOneWithoutRoomsInput
 }
 
-export type RoomUncheckedCreateWithoutChatsInput = {
+export type RoomUncheckedCreateWithoutChatInput = {
   id?: number
   slug: string
   createdAt?: Date | string
   adminId: string
 }
 
-export type RoomCreateOrConnectWithoutChatsInput = {
+export type RoomCreateOrConnectWithoutChatInput = {
   where: Prisma.RoomWhereUniqueInput
-  create: Prisma.XOR<Prisma.RoomCreateWithoutChatsInput, Prisma.RoomUncheckedCreateWithoutChatsInput>
+  create: Prisma.XOR<Prisma.RoomCreateWithoutChatInput, Prisma.RoomUncheckedCreateWithoutChatInput>
 }
 
-export type RoomUpsertWithoutChatsInput = {
-  update: Prisma.XOR<Prisma.RoomUpdateWithoutChatsInput, Prisma.RoomUncheckedUpdateWithoutChatsInput>
-  create: Prisma.XOR<Prisma.RoomCreateWithoutChatsInput, Prisma.RoomUncheckedCreateWithoutChatsInput>
+export type RoomUpsertWithoutChatInput = {
+  update: Prisma.XOR<Prisma.RoomUpdateWithoutChatInput, Prisma.RoomUncheckedUpdateWithoutChatInput>
+  create: Prisma.XOR<Prisma.RoomCreateWithoutChatInput, Prisma.RoomUncheckedCreateWithoutChatInput>
   where?: Prisma.RoomWhereInput
 }
 
-export type RoomUpdateToOneWithWhereWithoutChatsInput = {
+export type RoomUpdateToOneWithWhereWithoutChatInput = {
   where?: Prisma.RoomWhereInput
-  data: Prisma.XOR<Prisma.RoomUpdateWithoutChatsInput, Prisma.RoomUncheckedUpdateWithoutChatsInput>
+  data: Prisma.XOR<Prisma.RoomUpdateWithoutChatInput, Prisma.RoomUncheckedUpdateWithoutChatInput>
 }
 
-export type RoomUpdateWithoutChatsInput = {
+export type RoomUpdateWithoutChatInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.UserUpdateOneRequiredWithoutRoomsNestedInput
 }
 
-export type RoomUncheckedUpdateWithoutChatsInput = {
+export type RoomUncheckedUpdateWithoutChatInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -516,14 +516,14 @@ export type RoomCreateManyAdminInput = {
 export type RoomUpdateWithoutAdminInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  chats?: Prisma.ChatUpdateManyWithoutRoomNestedInput
+  chat?: Prisma.ChatUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateWithoutAdminInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  chats?: Prisma.ChatUncheckedUpdateManyWithoutRoomNestedInput
+  chat?: Prisma.ChatUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateManyWithoutAdminInput = {
@@ -538,11 +538,11 @@ export type RoomUncheckedUpdateManyWithoutAdminInput = {
  */
 
 export type RoomCountOutputType = {
-  chats: number
+  chat: number
 }
 
 export type RoomCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  chats?: boolean | RoomCountOutputTypeCountChatsArgs
+  chat?: boolean | RoomCountOutputTypeCountChatArgs
 }
 
 /**
@@ -558,7 +558,7 @@ export type RoomCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
 /**
  * RoomCountOutputType without action
  */
-export type RoomCountOutputTypeCountChatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type RoomCountOutputTypeCountChatArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ChatWhereInput
 }
 
@@ -569,7 +569,7 @@ export type RoomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdAt?: boolean
   adminId?: boolean
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  chats?: boolean | Prisma.Room$chatsArgs<ExtArgs>
+  chat?: boolean | Prisma.Room$chatArgs<ExtArgs>
   _count?: boolean | Prisma.RoomCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["room"]>
 
@@ -599,7 +599,7 @@ export type RoomSelectScalar = {
 export type RoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "createdAt" | "adminId", ExtArgs["result"]["room"]>
 export type RoomInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  chats?: boolean | Prisma.Room$chatsArgs<ExtArgs>
+  chat?: boolean | Prisma.Room$chatArgs<ExtArgs>
   _count?: boolean | Prisma.RoomCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RoomIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -613,7 +613,7 @@ export type $RoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Room"
   objects: {
     admin: Prisma.$UserPayload<ExtArgs>
-    chats: Prisma.$ChatPayload<ExtArgs>[]
+    chat: Prisma.$ChatPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1015,7 +1015,7 @@ readonly fields: RoomFieldRefs;
 export interface Prisma__RoomClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   admin<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  chats<T extends Prisma.Room$chatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$chatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  chat<T extends Prisma.Room$chatArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$chatArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1450,9 +1450,9 @@ export type RoomDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
- * Room.chats
+ * Room.chat
  */
-export type Room$chatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Room$chatArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Chat
    */
