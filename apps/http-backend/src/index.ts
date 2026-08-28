@@ -1,5 +1,6 @@
 import express from "express";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
 import { JWT_SECRET } from "@repo/backend-common/config";
 import { middleware } from "./middleware.js";
 import {
@@ -49,11 +50,14 @@ app.post("/signup", async (req, res) => {
 			});
 		}
 
+		// hash password
+		const hashedPassword = await bcrypt.hash(password, 10);
+
 		// create user
 		const user = await prisma.user.create({
 			data: {
 				email: username, // mapping here
-				password,
+				password: hashedPassword,
 				name,
 				photo: "", // required field in your model
 			},
@@ -87,11 +91,20 @@ app.post("/signin", async (req, res) => {
 	const user = await prisma.user.findFirst({
 		where: {
 			email: parsedData.data.username,
-			password: parsedData.data.password,
 		},
 	});
 
 	if (!user) {
+		res.status(401).json({
+			message: "Not Authorized",
+		});
+		return;
+	}
+
+	// verify password
+	const isValidPassword = await bcrypt.compare(parsedData.data.password, user.password);
+
+	if (!isValidPassword) {
 		res.status(401).json({
 			message: "Not Authorized",
 		});
