@@ -102,7 +102,10 @@ app.post("/signin", async (req, res) => {
 	}
 
 	// verify password
-	const isValidPassword = await bcrypt.compare(parsedData.data.password, user.password);
+	const isValidPassword = await bcrypt.compare(
+		parsedData.data.password,
+		user.password,
+	);
 
 	if (!isValidPassword) {
 		res.status(401).json({
@@ -142,17 +145,23 @@ app.post("/room", middleware, async (req, res) => {
 		return;
 	}
 
-	await prisma.room.create({
-		data: {
-			slug: parsedData.data.name,
-			adminId: userId,
-		},
-	});
-	// db call
+	try {
+		const room = await prisma.room.create({
+			data: {
+				slug: parsedData.data.name,
+				adminId: userId,
+			},
+		});
+		// db call
 
-	res.json({
-		roomId: 123,
-	});
+		res.json({
+			roomId: room.id,
+		});
+	} catch (e) {
+		res.status(411).json({
+			message: "Room already exists with this name",
+		});
+	}
 });
 
 app.listen(3001);
