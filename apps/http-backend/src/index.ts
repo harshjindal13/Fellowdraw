@@ -164,4 +164,23 @@ app.post("/room", middleware, async (req, res) => {
 	}
 });
 
+// if someone join the room he need to see the old messages from the db and the new messages via the WEBSOCKET...
+
+app.get("/chat/:roomId", async (req, res) => {
+	const roomId = Number(req.params.roomId);
+	const messages = await prisma.chat.findMany({
+		where: {
+			roomId: roomId,
+		},
+		orderBy: {
+			id: "desc",
+		},
+		take: 50,
+	});
+
+	res.json({
+		messages,
+	});
+});
+
 app.listen(3001);
