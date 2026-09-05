@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { JWT_SECRET } from "@repo/backend-common/config";
@@ -19,6 +20,7 @@ declare global {
 }
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
 app.get("/", (_, res) => {
@@ -180,6 +182,19 @@ app.get("/chat/:roomId", async (req, res) => {
 
 	res.json({
 		messages,
+	});
+});
+
+app.get("/room/:slug", async (req, res) => {
+	const slug = req.params.slug;
+	const room = await prisma.room.findFirst({
+		where: {
+			slug,
+		},
+	});
+
+	res.json({
+		room,
 	});
 });
 
