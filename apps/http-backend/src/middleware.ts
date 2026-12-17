@@ -3,17 +3,24 @@ import jwt from "jsonwebtoken";
 import { JWT_SECRET } from "@repo/backend-common/config";
 
 export function middleware(req: Request, res: Response, next: NextFunction) {
-	const token = req.headers["authorization"] ?? "";
+	const authorization = req.headers["authorization"];
+	const token = typeof authorization === "string"
+		? authorization.replace(/^Bearer\s+/i, "").trim()
+		: "";
 
-	const decoded = jwt.verify(token, JWT_SECRET);
+	if (!token) {
+		return res.status(401).json({ message: "Not Authorized" });
+	}
 
-	if (decoded) {
-		// @ts-ignore: todo fix this??? How can you update the structure of the request object in express (find the fix and fix it)
+	try {
+		const decoded = jwt.verify(token, JWT_SECRET);
+		if (typeof decoded === "string" || typeof decoded.userId !== "string") {
+			return res.status(401).json({ message: "Not Authorized" });
+		}
+
 		req.userId = decoded.userId;
-		next();
-	} else {
-		res.status(403).json({
-			message: "Unauthorized",
-		});
+		return next();
+	} catch {
+		return res.status(401).json({ message: "Not Authorized" });
 	}
 }

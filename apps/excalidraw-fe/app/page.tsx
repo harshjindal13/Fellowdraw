@@ -103,10 +103,12 @@ function App() {
 								diagrams and sketches.
 							</p>
 							<div className="mt-10 flex items-center justify-center gap-x-6">
-								<Button size="lg" variant="secondary" className="h-12 px-6">
-									Open Canvas
-									<Pencil className="ml-2 h-4 w-4" />
-								</Button>
+								<Link href="/canvas/local">
+									<Button size="lg" variant="secondary" className="h-12 px-6">
+										Open Canvas
+										<Pencil className="ml-2 h-4 w-4" />
+									</Button>
+								</Link>
 								<Button
 									variant="outline"
 									size="lg"

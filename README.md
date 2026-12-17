@@ -1,159 +1,212 @@
-# Turborepo starter
+# Fellowdraw
 
-This Turborepo starter is maintained by the Turborepo core team.
+A real-time collaborative whiteboard in the making, inspired by Excalidraw and
+built as a TypeScript monorepo. An Express API handles accounts and rooms, a
+WebSocket server relays room messages, PostgreSQL stores the history, and
+Next.js apps provide the client side.
 
-## Using this example
+> **Status: work in progress.** Authentication, rooms and real-time chat work on
+> the backend. The canvas is an early prototype (local rectangle drawing) and is
+> not yet synced between users. See [Roadmap](#roadmap).
 
-Run the following command:
+---
 
-```sh
-npx create-turbo@latest
+## Contents
+
+- [Features](#features)
+- [System design](#system-design)
+- [Project layout](#project-layout)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [API reference](#api-reference)
+- [WebSocket protocol](#websocket-protocol)
+- [Data model](#data-model)
+- [Roadmap](#roadmap)
+
+## Features
+
+- **Accounts.** The Excalidraw frontend supports email/password sign-up and
+  sign-in with Neon Managed Better Auth. The Express API retains its separate
+  `bcrypt`/JWT account endpoints.
+- **Rooms.** Signed-in users create uniquely named rooms, looked up by slug.
+- **Real-time messaging.** Messages are broadcast over WebSockets to everyone who
+  joined the room.
+- **Persistent history.** Messages are saved to PostgreSQL, and the latest 50 can
+  be fetched when a user opens a room.
+- **Shared validation.** Request schemas are defined once with Zod in
+  `@repo/common`.
+- **Canvas prototype.** Click and drag to draw a rectangle on an HTML canvas.
+
+## System design
+
+```
+ ┌──────────────────────┐            ┌──────────────────────┐
+ │   web  (:3000)       │            │ excalidraw-fe (:3002)│
+ │   chat room client   │            │ landing page, canvas │
+ └─────┬──────────┬─────┘            └──────────────────────┘
+       │ HTTP     │ WebSocket
+       ▼          ▼
+ ┌───────────┐  ┌───────────┐
+ │http-backend│ │ ws-backend│
+ │  (:3001)  │  │  (:8080)  │
+ └─────┬─────┘  └─────┬─────┘
+       └──────┬───────┘
+              ▼
+     @repo/db (Prisma) ──▶ PostgreSQL
 ```
 
-## What's inside?
+The HTTP and WebSocket servers run as separate processes. They share the database
+client and the JWT secret through workspace packages.
 
-This Turborepo includes the following packages/apps:
+## Project layout
 
-### Apps and Packages
+```
+apps/
+├── http-backend/        # REST API: auth, rooms, message history
+├── ws-backend/          # WebSocket server: join, leave, chat
+├── web/                 # Next.js chat room client
+└── excalidraw-fe/       # Next.js landing page, auth screens, canvas
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+packages/
+├── db/                  # Prisma schema, migrations, client
+├── common/              # Zod schemas
+├── backend-common/      # shared server config (JWT secret)
+├── ui/                  # shared React components
+├── eslint-config/
+└── typescript-config/
 ```
 
-Without global `turbo`, use your package manager:
+## Tech stack
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm dlx turbo build
-pnpm exec turbo build
+| Area      | Choice                                    |
+|-----------|-------------------------------------------|
+| Language  | TypeScript                                |
+| Monorepo  | Turborepo, pnpm workspaces                |
+| Frontend  | Next.js, React, Tailwind CSS              |
+| Backend   | Express 5, `ws`                           |
+| Database  | PostgreSQL, Prisma 7                      |
+| Auth      | Neon Managed Better Auth (frontend), JWT/`bcrypt` (API) |
+| Validation| Zod                                       |
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20.19+
+- pnpm 9
+- A PostgreSQL database
+
+### Install
+
+```bash
+git clone https://github.com/harshjindal13/Fellowdraw.git
+cd Fellowdraw
+pnpm install
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### Configure
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+Create `packages/db/.env`:
 
-```sh
-turbo build --filter=docs
+```bash
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/fellowdraw"
 ```
 
-Without global `turbo`:
+Set the JWT secret in the shell of **each** backend terminal, using the same
+value in both:
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+```bash
+export JWT_SECRET="replace-with-a-long-random-string"
 ```
 
-### Develop
+The Excalidraw frontend's `/signup` and `/signin` pages use Neon Managed Better
+Auth. From the repository root, link your Neon project with the Postgres and
+Auth services, then deploy:
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
+```bash
+neon init
+neon deploy
 ```
 
-Without global `turbo`, use your package manager:
+`neon deploy` pulls `NEON_AUTH_BASE_URL` into the root `.env.local`. The Next.js
+app also needs that variable and a `NEON_AUTH_COOKIE_SECRET` (at least 32
+characters) in `apps/excalidraw-fe/.env.local`. Generate a secret locally, for
+example with `openssl rand -base64 32`; do not commit either env file.
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
+### Set up the database
+
+```bash
+pnpm --filter @repo/db db:generate
+pnpm --filter @repo/db db:deploy
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### Run
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+Start each service in its own terminal:
 
-```sh
-turbo dev --filter=web
+```bash
+pnpm --filter http-backend dev    # http://localhost:3001
+pnpm --filter ws-backend dev      # ws://localhost:8080
+pnpm --filter web dev             # http://localhost:3000
+pnpm --filter excalidraw-fe dev   # http://localhost:3002
 ```
 
-Without global `turbo`:
+The `web` client currently uses a hardcoded token in
+`apps/web/app/hooks/useSocket.ts`. To test chat, replace it with a token returned
+by `/signin`.
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+## API reference
+
+Base URL: `http://localhost:3001`
+
+| Method | Endpoint        | Auth | Body                           | Description          |
+|--------|-----------------|------|--------------------------------|----------------------|
+| POST   | `/signup`       | No   | `username`, `password`, `name` | Create an account    |
+| POST   | `/signin`       | No   | `username`, `password`         | Get a JWT            |
+| POST   | `/room`         | Yes  | `name`                         | Create a room        |
+| GET    | `/room/:slug`   | No   | none                           | Find a room by name  |
+| GET    | `/chat/:roomId` | No   | none                           | Last 50 messages     |
+
+Authenticated requests send the raw token, without a `Bearer` prefix:
+
+```
+Authorization: <token>
 ```
 
-### Remote Caching
+Limits: `username` 3–20 characters, `password` at least 8, `name` 3–25, room
+name 3–20.
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+## WebSocket protocol
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+Connect with the token as a query parameter:
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
+```
+ws://localhost:8080?token=<token>
 ```
 
-Without global `turbo`, use your package manager:
+Then send JSON messages:
 
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
+```json
+{ "type": "join_room", "roomId": "1" }
+{ "type": "chat", "roomId": "1", "message": "Hello!" }
+{ "type": "leave_room", "room": "1" }
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+## Data model
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+| Model  | Key fields                                  |
+|--------|---------------------------------------------|
+| `User` | `id`, `email` (unique), `password`, `name`, `photo` |
+| `Room` | `id`, `slug` (unique), `adminId`, `createdAt` |
+| `Chat` | `id`, `roomId`, `userId`, `message`         |
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+## Roadmap
 
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- [ ] More shapes on the canvas, keeping earlier shapes while drawing
+- [ ] Sync and persist canvas shapes over WebSockets
+- [ ] Unify the Express API's JWT auth with Neon Managed Better Auth
+- [ ] Remove the hardcoded token from the chat client
+- [ ] Require `JWT_SECRET` instead of using a fallback value
+- [ ] Require authentication and room checks for message history
+- [ ] Fix `leave_room` handling
+- [ ] Add tests
